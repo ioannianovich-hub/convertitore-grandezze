@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertitore SI ↔ Imperiale — Liashok Ioann Ianovich</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary: #07090f;
+    --bg-secondary: #0d1117;
+    --bg-panel: #0f1520;
+    --bg-card: #111827;
+    --accent-cyan: #00d4ff;
+    --accent-amber: #ffb300;
+    --accent-green: #00ff9f;
+    --accent-red: #ff3b5c;
+    --text-primary: #e0eaf8;
+    --text-secondary: #8ba0c0;
+    --text-muted: #4a6080;
+    --border-glow: rgba(0,212,255,0.3);
+    --border-dim: rgba(0,212,255,0.1);
+    --grid-line: rgba(0,212,255,0.05);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridDrift 60s linear infinite;
+  }
+
+  @keyframes gridDrift {
+    from { background-position: 0 0; }
+    to { background-position: 50px 50px; }
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 2rem 2rem 1rem;
+    border-bottom: 1px solid var(--border-dim);
+    background: linear-gradient(180deg, rgba(0,212,255,0.04) 0%, transparent 100%);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .logo-area {}
+
+  .owner-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent-amber);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .owner-name::before {
+    content: '◆';
+    color: var(--accent-amber);
+    font-size: 0.5rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    font-weight: 900;
+    color: var(--accent-cyan);
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 30px rgba(0,212,255,0.5), 0 0 60px rgba(0,212,255,0.2);
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.12em;
+    margin-top: 0.3rem;
+    font-weight: 400;
+  }
+
+  .status-bar {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: blink 3s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 90%, 100% { opacity: 1; }
+    95% { opacity: 0; }
+  }
+
+  .header-divider {
+    border: none;
+    border-top: 1px solid;
+    border-image: linear-gradient(90deg, transparent, var(--accent-cyan), transparent) 1;
+    margin-top: 1rem;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 10;
+    padding: 1rem 2rem 0;
+    border-bottom: 1px solid var(--border-dim);
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    color: var(--text-muted);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .tab-btn::before {
+    content: attr(data-icon);
+    margin-right: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(0,212,255,0.05);
+  }
+
+  .tab-btn.active {
+    color: var(--accent-cyan);
+    border-color: var(--border-glow);
+    background: rgba(0,212,255,0.08);
+    text-shadow: 0 0 15px rgba(0,212,255,0.6);
+  }
+
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 10px var(--accent-cyan);
+  }
+
+  /* MAIN CONTENT */
+  main {
+    position: relative;
+    z-index: 5;
+    padding: 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .converter-panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .converter-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PANEL HEADER */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .panel-icon {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 0 10px rgba(0,212,255,0.5));
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 20px rgba(0,212,255,0.4);
+  }
+
+  .panel-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* CONVERTER CARD */
+  .converter-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    transition: border-color 0.3s ease;
+    position: relative;
+  }
+
+  .converter-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 12px var(--accent-cyan);
+  }
+
+  .converter-card:hover { border-color: var(--border-glow); }
+
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--accent-amber);
+    letter-spacing: 0.18em;
+    padding: 0.8rem 1.2rem 0.6rem;
+    border-bottom: 1px solid var(--border-dim);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.04);
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--border-dim);
+  }
+
+  .card-body { padding: 1.2rem; }
+
+  /* INPUT ROW */
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .input-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .unit-badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.2rem;
+  }
+
+  .number-input {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-dim);
+    border-radius: 1px;
+    color: var(--text-primary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    padding: 0.7rem 0.9rem;
+    width: 100%;
+    outline: none;
+    transition: all 0.2s ease;
+    -moz-appearance: textfield;
+  }
+
+  .number-input::-webkit-outer-spin-button,
+  .number-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .number-input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.1), inset 0 0 20px rgba(0,212,255,0.03);
+    color: var(--accent-cyan);
+  }
+
+  .number-input::placeholder { color: var(--text-muted); font-size: 0.85rem; }
+
+  /* ARROW */
+  .arrow-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .swap-btn {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid var(--border-glow);
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    color: var(--accent-cyan);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .swap-btn:hover {
+    background: rgba(0,212,255,0.18);
+    box-shadow: 0 0 15px rgba(0,212,255,0.3);
+    transform: rotate(180deg);
+  }
+
+  /* RESULT */
+  .result-display {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--border-dim);
+    border-left: 2px solid var(--accent-cyan);
+    padding: 0.6rem 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    min-height: 2.5rem;
+  }
+
+  .result-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--accent-green);
+    font-weight: 600;
+    text-shadow: 0 0 15px rgba(0,255,159,0.5);
+  }
+
+  /* FORMULA */
+  .formula-box {
+    margin-top: 0.8rem;
+    background: rgba(255,179,0,0.04);
+    border: 1px solid rgba(255,179,0,0.15);
+    border-left: 2px solid var(--accent-amber);
+    padding: 0.6rem 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent-amber);
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+  }
+
+  .formula-label {
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 0.2rem;
+    text-transform: uppercase;
+  }
+
+  /* TEMPERATURE SPECIAL */
+  .temp-formulas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 5;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    gap: 1rem;
+  }
+
+  .footer-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .footer-name span { color: var(--accent-amber); }
+
+  .footer-info {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    main { padding: 1rem; }
+    .nav-tabs { padding: 0.5rem 1rem 0; }
+    .input-row { grid-template-columns: 1fr; }
+    .arrow-col { flex-direction: row; padding-bottom: 0; padding-top: 0.2rem; }
+    .swap-btn { transform: rotate(90deg); }
+    .swap-btn:hover { transform: rotate(90deg) rotate(180deg); }
+    header { padding: 1rem 1rem 0.8rem; }
+    .temp-formulas { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo-area">
+      <div class="owner-name">Liashok Ioann Ianovich</div>
+      <h1>SI ↔ IMPERIAL</h1>
+      <div class="subtitle">// Sistema Internazionale ⟷ Sistema Imperiale</div>
+    </div>
+    <div class="status-bar">
+      <div class="status-item"><div class="status-dot"></div>SISTEMA ONLINE</div>
+      <div class="status-item">VER 1.0.0</div>
+      <div class="status-item">8 MODULI</div>
+    </div>
+  </div>
+  <hr class="header-divider">
+</header>
+
+<nav class="nav-tabs" role="tablist">
+  <button class="tab-btn active" data-icon="📏" data-panel="lunghezza" onclick="showPanel('lunghezza', this)">Lunghezza</button>
+  <button class="tab-btn" data-icon="⚖️" data-panel="massa" onclick="showPanel('massa', this)">Massa</button>
+  <button class="tab-btn" data-icon="💪" data-panel="forza" onclick="showPanel('forza', this)">Forza</button>
+  <button class="tab-btn" data-icon="🌡️" data-panel="pressione" onclick="showPanel('pressione', this)">Pressione</button>
+  <button class="tab-btn" data-icon="🚀" data-panel="velocita" onclick="showPanel('velocita', this)">Velocità</button>
+  <button class="tab-btn" data-icon="🌡" data-panel="temperatura" onclick="showPanel('temperatura', this)">Temperatura</button>
+  <button class="tab-btn" data-icon="⚡" data-panel="potenza" onclick="showPanel('potenza', this)">Potenza</button>
+  <button class="tab-btn" data-icon="📐" data-panel="area" onclick="showPanel('area', this)">Area</button>
+</nav>
+
+<main>
+
+<!-- LUNGHEZZA -->
+<div class="converter-panel active" id="panel-lunghezza">
+  <div class="panel-header">
+    <div class="panel-icon">📏</div>
+    <div>
+      <div class="panel-title">LUNGHEZZA</div>
+      <div class="panel-subtitle">// LENGTH — LINEAR DISTANCE CONVERSION MODULE</div>
+    </div>
+  </div>
+
+  <!-- Metro / Piede -->
+  <div class="converter-card">
+    <div class="card-title">Metro ↔ Piede <span class="card-tag">m / ft</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — METRO [m]</div>
+          <input class="number-input" type="number" id="m_ft_si" placeholder="0" oninput="conv('m_ft','si')" step="any">
+        </div>
+        <div class="arrow-col">
+          <button class="swap-btn" onclick="swapInputs('m_ft')" title="Scambia">⇄</button>
+        </div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — PIEDE [ft]</div>
+          <input class="number-input" type="number" id="m_ft_imp" placeholder="0" oninput="conv('m_ft','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="m_ft_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>ft = m × 3.28084 &nbsp;|&nbsp; m = ft ÷ 3.28084<br>1 m = 3.28084 ft &nbsp;|&nbsp; 1 ft = 0.3048 m</div>
+    </div>
+  </div>
+
+  <!-- Chilometro / Miglio -->
+  <div class="converter-card">
+    <div class="card-title">Chilometro ↔ Miglio <span class="card-tag">km / mi</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — CHILOMETRO [km]</div>
+          <input class="number-input" type="number" id="km_mi_si" placeholder="0" oninput="conv('km_mi','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('km_mi')" title="Scambia">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — MIGLIO [mi]</div>
+          <input class="number-input" type="number" id="km_mi_imp" placeholder="0" oninput="conv('km_mi','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="km_mi_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>mi = km × 0.621371 &nbsp;|&nbsp; km = mi ÷ 0.621371<br>1 km = 0.621371 mi &nbsp;|&nbsp; 1 mi = 1.60934 km</div>
+    </div>
+  </div>
+
+  <!-- Centimetro / Pollice -->
+  <div class="converter-card">
+    <div class="card-title">Centimetro ↔ Pollice <span class="card-tag">cm / in</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — CENTIMETRO [cm]</div>
+          <input class="number-input" type="number" id="cm_in_si" placeholder="0" oninput="conv('cm_in','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('cm_in')" title="Scambia">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — POLLICE [in]</div>
+          <input class="number-input" type="number" id="cm_in_imp" placeholder="0" oninput="conv('cm_in','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="cm_in_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>in = cm ÷ 2.54 &nbsp;|&nbsp; cm = in × 2.54<br>1 cm = 0.393701 in &nbsp;|&nbsp; 1 in = 2.54 cm</div>
+    </div>
+  </div>
+</div>
+
+<!-- MASSA -->
+<div class="converter-panel" id="panel-massa">
+  <div class="panel-header">
+    <div class="panel-icon">⚖️</div>
+    <div>
+      <div class="panel-title">MASSA</div>
+      <div class="panel-subtitle">// MASS — WEIGHT CONVERSION MODULE</div>
+    </div>
+  </div>
+
+  <!-- Kg / Lb -->
+  <div class="converter-card">
+    <div class="card-title">Chilogrammo ↔ Libbra <span class="card-tag">kg / lb</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — CHILOGRAMMO [kg]</div>
+          <input class="number-input" type="number" id="kg_lb_si" placeholder="0" oninput="conv('kg_lb','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('kg_lb')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — LIBBRA [lb]</div>
+          <input class="number-input" type="number" id="kg_lb_imp" placeholder="0" oninput="conv('kg_lb','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="kg_lb_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>lb = kg × 2.20462 &nbsp;|&nbsp; kg = lb ÷ 2.20462<br>1 kg = 2.20462 lb &nbsp;|&nbsp; 1 lb = 0.453592 kg</div>
+    </div>
+  </div>
+
+  <!-- g / oz -->
+  <div class="converter-card">
+    <div class="card-title">Grammo ↔ Oncia <span class="card-tag">g / oz</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — GRAMMO [g]</div>
+          <input class="number-input" type="number" id="g_oz_si" placeholder="0" oninput="conv('g_oz','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('g_oz')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — ONCIA [oz]</div>
+          <input class="number-input" type="number" id="g_oz_imp" placeholder="0" oninput="conv('g_oz','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="g_oz_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>oz = g × 0.035274 &nbsp;|&nbsp; g = oz ÷ 0.035274<br>1 g = 0.035274 oz &nbsp;|&nbsp; 1 oz = 28.3495 g</div>
+    </div>
+  </div>
+
+  <!-- t / short ton -->
+  <div class="converter-card">
+    <div class="card-title">Tonnellata ↔ Short Ton <span class="card-tag">t / tn</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — TONNELLATA [t]</div>
+          <input class="number-input" type="number" id="t_tn_si" placeholder="0" oninput="conv('t_tn','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('t_tn')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — SHORT TON [tn]</div>
+          <input class="number-input" type="number" id="t_tn_imp" placeholder="0" oninput="conv('t_tn','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="t_tn_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>tn = t × 1.10231 &nbsp;|&nbsp; t = tn ÷ 1.10231<br>1 t = 1.10231 short ton &nbsp;|&nbsp; 1 short ton = 0.907185 t</div>
+    </div>
+  </div>
+</div>
+
+<!-- FORZA -->
+<div class="converter-panel" id="panel-forza">
+  <div class="panel-header">
+    <div class="panel-icon">💪</div>
+    <div>
+      <div class="panel-title">FORZA</div>
+      <div class="panel-subtitle">// FORCE — MECHANICAL FORCE CONVERSION MODULE</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Newton ↔ Libbra-Forza <span class="card-tag">N / lbf</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — NEWTON [N]</div>
+          <input class="number-input" type="number" id="N_lbf_si" placeholder="0" oninput="conv('N_lbf','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('N_lbf')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — LIBBRA-FORZA [lbf]</div>
+          <input class="number-input" type="number" id="N_lbf_imp" placeholder="0" oninput="conv('N_lbf','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="N_lbf_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>lbf = N × 0.224809 &nbsp;|&nbsp; N = lbf ÷ 0.224809<br>1 N = 0.224809 lbf &nbsp;|&nbsp; 1 lbf = 4.44822 N<br>F = m × g &nbsp;(N = kg × m/s²)</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Kilonewton ↔ Kip <span class="card-tag">kN / kip</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — KILONEWTON [kN]</div>
+          <input class="number-input" type="number" id="kN_kip_si" placeholder="0" oninput="conv('kN_kip','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('kN_kip')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — KIP [kip]</div>
+          <input class="number-input" type="number" id="kN_kip_imp" placeholder="0" oninput="conv('kN_kip','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="kN_kip_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>kip = kN × 0.224809 &nbsp;|&nbsp; kN = kip ÷ 0.224809<br>1 kN = 1000 N = 0.224809 kip &nbsp;|&nbsp; 1 kip = 1000 lbf = 4.44822 kN</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Newton ↔ Chilogrammo-Forza <span class="card-tag">N / kgf</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — NEWTON [N]</div>
+          <input class="number-input" type="number" id="N_kgf_si" placeholder="0" oninput="conv('N_kgf','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('N_kgf')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">MET — KGF [kgf]</div>
+          <input class="number-input" type="number" id="N_kgf_imp" placeholder="0" oninput="conv('N_kgf','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="N_kgf_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>kgf = N ÷ 9.80665 &nbsp;|&nbsp; N = kgf × 9.80665<br>1 N = 0.101972 kgf &nbsp;|&nbsp; 1 kgf = 9.80665 N (g_n)</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRESSIONE -->
+<div class="converter-panel" id="panel-pressione">
+  <div class="panel-header">
+    <div class="panel-icon">🌡️</div>
+    <div>
+      <div class="panel-title">PRESSIONE</div>
+      <div class="panel-subtitle">// PRESSURE — FLUID & MECHANICAL PRESSURE MODULE</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Pascal ↔ PSI <span class="card-tag">Pa / psi</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — PASCAL [Pa]</div>
+          <input class="number-input" type="number" id="Pa_psi_si" placeholder="0" oninput="conv('Pa_psi','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('Pa_psi')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — PSI [lb/in²]</div>
+          <input class="number-input" type="number" id="Pa_psi_imp" placeholder="0" oninput="conv('Pa_psi','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="Pa_psi_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>psi = Pa × 0.000145038 &nbsp;|&nbsp; Pa = psi ÷ 0.000145038<br>1 Pa = 1 N/m² &nbsp;|&nbsp; 1 psi = 6894.76 Pa</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Bar ↔ PSI <span class="card-tag">bar / psi</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">BAR [bar]</div>
+          <input class="number-input" type="number" id="bar_psi_si" placeholder="0" oninput="conv('bar_psi','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('bar_psi')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — PSI [lb/in²]</div>
+          <input class="number-input" type="number" id="bar_psi_imp" placeholder="0" oninput="conv('bar_psi','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="bar_psi_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>psi = bar × 14.5038 &nbsp;|&nbsp; bar = psi ÷ 14.5038<br>1 bar = 100 000 Pa = 14.5038 psi &nbsp;|&nbsp; 1 atm ≈ 1.01325 bar</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Kilopascal ↔ Pollice Hg <span class="card-tag">kPa / inHg</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — KILOPASCAL [kPa]</div>
+          <input class="number-input" type="number" id="kPa_inHg_si" placeholder="0" oninput="conv('kPa_inHg','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('kPa_inHg')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — POLLICE Hg [inHg]</div>
+          <input class="number-input" type="number" id="kPa_inHg_imp" placeholder="0" oninput="conv('kPa_inHg','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="kPa_inHg_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>inHg = kPa × 0.295300 &nbsp;|&nbsp; kPa = inHg ÷ 0.295300<br>1 kPa = 0.2953 inHg &nbsp;|&nbsp; 1 inHg = 3.38639 kPa<br>Usato in aviazione per altimetria</div>
+    </div>
+  </div>
+</div>
+
+<!-- VELOCITA -->
+<div class="converter-panel" id="panel-velocita">
+  <div class="panel-header">
+    <div class="panel-icon">🚀</div>
+    <div>
+      <div class="panel-title">VELOCITÀ</div>
+      <div class="panel-subtitle">// VELOCITY — SPEED CONVERSION MODULE</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">km/h ↔ mph <span class="card-tag">km/h / mph</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — KM/H</div>
+          <input class="number-input" type="number" id="kmh_mph_si" placeholder="0" oninput="conv('kmh_mph','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('kmh_mph')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — MPH</div>
+          <input class="number-input" type="number" id="kmh_mph_imp" placeholder="0" oninput="conv('kmh_mph','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="kmh_mph_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>mph = km/h × 0.621371 &nbsp;|&nbsp; km/h = mph ÷ 0.621371<br>1 km/h = 0.621371 mph &nbsp;|&nbsp; 1 mph = 1.60934 km/h</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">m/s ↔ ft/s <span class="card-tag">m/s / ft/s</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — METRO/S [m/s]</div>
+          <input class="number-input" type="number" id="ms_fts_si" placeholder="0" oninput="conv('ms_fts','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('ms_fts')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — PIEDE/S [ft/s]</div>
+          <input class="number-input" type="number" id="ms_fts_imp" placeholder="0" oninput="conv('ms_fts','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="ms_fts_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>ft/s = m/s × 3.28084 &nbsp;|&nbsp; m/s = ft/s ÷ 3.28084<br>1 m/s = 3.28084 ft/s &nbsp;|&nbsp; 1 ft/s = 0.3048 m/s</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Nodo ↔ km/h <span class="card-tag">kn / km/h</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">NAV — NODO [kn]</div>
+          <input class="number-input" type="number" id="kn_kmh_si" placeholder="0" oninput="conv('kn_kmh','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('kn_kmh')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">SI — KM/H</div>
+          <input class="number-input" type="number" id="kn_kmh_imp" placeholder="0" oninput="conv('kn_kmh','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="kn_kmh_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>km/h = kn × 1.852 &nbsp;|&nbsp; kn = km/h ÷ 1.852<br>1 nodo = 1 miglio nautico/ora = 1.852 km/h<br>1 miglio nautico = 1852 m (standard ICAO)</div>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPERATURA -->
+<div class="converter-panel" id="panel-temperatura">
+  <div class="panel-header">
+    <div class="panel-icon">🌡</div>
+    <div>
+      <div class="panel-title">TEMPERATURA</div>
+      <div class="panel-subtitle">// TEMPERATURE — THERMAL SCALE CONVERSION MODULE</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Celsius ↔ Fahrenheit <span class="card-tag">°C / °F</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — CELSIUS [°C]</div>
+          <input class="number-input" type="number" id="C_F_si" placeholder="0" oninput="conv('C_F','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('C_F')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — FAHRENHEIT [°F]</div>
+          <input class="number-input" type="number" id="C_F_imp" placeholder="0" oninput="conv('C_F','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="C_F_result">Inserisci un valore per convertire</div>
+      <div class="temp-formulas">
+        <div class="formula-box"><span class="formula-label">◆ °C → °F</span>°F = (°C × 9/5) + 32<br>°F = (°C × 1.8) + 32</div>
+        <div class="formula-box"><span class="formula-label">◆ °F → °C</span>°C = (°F − 32) × 5/9<br>°C = (°F − 32) ÷ 1.8</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Celsius ↔ Kelvin <span class="card-tag">°C / K</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — CELSIUS [°C]</div>
+          <input class="number-input" type="number" id="C_K_si" placeholder="0" oninput="conv('C_K','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('C_K')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">SI — KELVIN [K]</div>
+          <input class="number-input" type="number" id="C_K_imp" placeholder="0" oninput="conv('C_K','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="C_K_result">Inserisci un valore per convertire</div>
+      <div class="temp-formulas">
+        <div class="formula-box"><span class="formula-label">◆ °C → K</span>K = °C + 273.15<br>0 K = −273.15 °C (zero assoluto)</div>
+        <div class="formula-box"><span class="formula-label">◆ K → °C</span>°C = K − 273.15<br>273.15 K = 0 °C</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Fahrenheit ↔ Kelvin <span class="card-tag">°F / K</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">IMP — FAHRENHEIT [°F]</div>
+          <input class="number-input" type="number" id="F_K_si" placeholder="0" oninput="conv('F_K','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('F_K')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">SI — KELVIN [K]</div>
+          <input class="number-input" type="number" id="F_K_imp" placeholder="0" oninput="conv('F_K','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="F_K_result">Inserisci un valore per convertire</div>
+      <div class="temp-formulas">
+        <div class="formula-box"><span class="formula-label">◆ °F → K</span>K = (°F + 459.67) × 5/9<br>K = (°F − 32) ÷ 1.8 + 273.15</div>
+        <div class="formula-box"><span class="formula-label">◆ K → °F</span>°F = K × 9/5 − 459.67<br>°F = (K − 273.15) × 1.8 + 32</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POTENZA -->
+<div class="converter-panel" id="panel-potenza">
+  <div class="panel-header">
+    <div class="panel-icon">⚡</div>
+    <div>
+      <div class="panel-title">POTENZA</div>
+      <div class="panel-subtitle">// POWER — MECHANICAL & ELECTRICAL POWER MODULE</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Watt ↔ Cavallo Vapore <span class="card-tag">W / hp</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — WATT [W]</div>
+          <input class="number-input" type="number" id="W_hp_si" placeholder="0" oninput="conv('W_hp','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('W_hp')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — HP [hp]</div>
+          <input class="number-input" type="number" id="W_hp_imp" placeholder="0" oninput="conv('W_hp','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="W_hp_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>hp = W ÷ 745.69987 &nbsp;|&nbsp; W = hp × 745.69987<br>1 hp = 745.69987 W &nbsp;|&nbsp; 1 kW = 1.34102 hp<br>P = F × v = τ × ω (Watt = J/s)</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Kilowatt ↔ Cavallo Vapore <span class="card-tag">kW / hp</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — KILOWATT [kW]</div>
+          <input class="number-input" type="number" id="kW_hp_si" placeholder="0" oninput="conv('kW_hp','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('kW_hp')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — HP [hp]</div>
+          <input class="number-input" type="number" id="kW_hp_imp" placeholder="0" oninput="conv('kW_hp','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="kW_hp_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>hp = kW × 1.34102 &nbsp;|&nbsp; kW = hp ÷ 1.34102<br>1 kW = 1.34102 hp &nbsp;|&nbsp; 1 hp = 0.74570 kW</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Watt ↔ BTU/ora <span class="card-tag">W / BTU/h</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — WATT [W]</div>
+          <input class="number-input" type="number" id="W_btu_si" placeholder="0" oninput="conv('W_btu','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('W_btu')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — BTU/ORA</div>
+          <input class="number-input" type="number" id="W_btu_imp" placeholder="0" oninput="conv('W_btu','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="W_btu_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>BTU/h = W × 3.41214 &nbsp;|&nbsp; W = BTU/h ÷ 3.41214<br>1 W = 3.41214 BTU/h &nbsp;|&nbsp; 1 BTU = 1055.06 J</div>
+    </div>
+  </div>
+</div>
+
+<!-- AREA -->
+<div class="converter-panel" id="panel-area">
+  <div class="panel-header">
+    <div class="panel-icon">📐</div>
+    <div>
+      <div class="panel-title">AREA</div>
+      <div class="panel-subtitle">// AREA — SURFACE MEASUREMENT CONVERSION MODULE</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">m² ↔ ft² <span class="card-tag">m² / ft²</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — METRO² [m²]</div>
+          <input class="number-input" type="number" id="m2_ft2_si" placeholder="0" oninput="conv('m2_ft2','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('m2_ft2')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — PIEDE² [ft²]</div>
+          <input class="number-input" type="number" id="m2_ft2_imp" placeholder="0" oninput="conv('m2_ft2','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="m2_ft2_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>ft² = m² × 10.7639 &nbsp;|&nbsp; m² = ft² ÷ 10.7639<br>1 m² = 10.7639 ft² &nbsp;|&nbsp; 1 ft² = 0.092903 m²</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">km² ↔ Miglio² <span class="card-tag">km² / mi²</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — KM² [km²]</div>
+          <input class="number-input" type="number" id="km2_mi2_si" placeholder="0" oninput="conv('km2_mi2','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('km2_mi2')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — MIGLIO² [mi²]</div>
+          <input class="number-input" type="number" id="km2_mi2_imp" placeholder="0" oninput="conv('km2_mi2','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="km2_mi2_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>mi² = km² × 0.386102 &nbsp;|&nbsp; km² = mi² ÷ 0.386102<br>1 km² = 0.386102 mi² &nbsp;|&nbsp; 1 mi² = 2.58999 km²</div>
+    </div>
+  </div>
+
+  <div class="converter-card">
+    <div class="card-title">Ettaro ↔ Acro <span class="card-tag">ha / ac</span></div>
+    <div class="card-body">
+      <div class="input-row">
+        <div class="input-group">
+          <div class="unit-badge">SI — ETTARO [ha]</div>
+          <input class="number-input" type="number" id="ha_ac_si" placeholder="0" oninput="conv('ha_ac','si')" step="any">
+        </div>
+        <div class="arrow-col"><button class="swap-btn" onclick="swapInputs('ha_ac')">⇄</button></div>
+        <div class="input-group">
+          <div class="unit-badge">IMP — ACRO [ac]</div>
+          <input class="number-input" type="number" id="ha_ac_imp" placeholder="0" oninput="conv('ha_ac','imp')" step="any">
+        </div>
+      </div>
+      <div class="result-display" id="ha_ac_result">Inserisci un valore per convertire</div>
+      <div class="formula-box"><span class="formula-label">◆ FORMULA</span>ac = ha × 2.47105 &nbsp;|&nbsp; ha = ac ÷ 2.47105<br>1 ha = 10 000 m² = 2.47105 ac &nbsp;|&nbsp; 1 ac = 0.404686 ha</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="footer-name">Sistema sviluppato da <span>Liashok Ioann Ianovich</span></div>
+  <div class="footer-info">SI ↔ IMPERIAL CONVERTER v1.0 &nbsp;|&nbsp; STANDALONE HTML &nbsp;|&nbsp; NO DIPENDENZE ESTERNE</div>
+</footer>
+
+<script>
+  // Conversion definitions: [id, toImp(siVal), toSI(impVal), siUnit, impUnit]
+  const conversions = {
+    'm_ft':     { toImp: v => v * 3.28084,        toSI:  v => v / 3.28084,        siU: 'm',   impU: 'ft'     },
+    'km_mi':    { toImp: v => v * 0.621371,        toSI:  v => v / 0.621371,        siU: 'km',  impU: 'mi'    },
+    'cm_in':    { toImp: v => v / 2.54,            toSI:  v => v * 2.54,            siU: 'cm',  impU: 'in'    },
+    'kg_lb':    { toImp: v => v * 2.20462,         toSI:  v => v / 2.20462,         siU: 'kg',  impU: 'lb'    },
+    'g_oz':     { toImp: v => v * 0.035274,        toSI:  v => v / 0.035274,        siU: 'g',   impU: 'oz'    },
+    't_tn':     { toImp: v => v * 1.10231,         toSI:  v => v / 1.10231,         siU: 't',   impU: 'tn'    },
+    'N_lbf':    { toImp: v => v * 0.224809,        toSI:  v => v / 0.224809,        siU: 'N',   impU: 'lbf'   },
+    'kN_kip':   { toImp: v => v * 0.224809,        toSI:  v => v / 0.224809,        siU: 'kN',  impU: 'kip'   },
+    'N_kgf':    { toImp: v => v / 9.80665,         toSI:  v => v * 9.80665,         siU: 'N',   impU: 'kgf'   },
+    'Pa_psi':   { toImp: v => v * 0.000145038,     toSI:  v => v / 0.000145038,     siU: 'Pa',  impU: 'psi'   },
+    'bar_psi':  { toImp: v => v * 14.5038,         toSI:  v => v / 14.5038,         siU: 'bar', impU: 'psi'   },
+    'kPa_inHg': { toImp: v => v * 0.295300,        toSI:  v => v / 0.295300,        siU: 'kPa', impU: 'inHg'  },
+    'kmh_mph':  { toImp: v => v * 0.621371,        toSI:  v => v / 0.621371,        siU: 'km/h',impU: 'mph'   },
+    'ms_fts':   { toImp: v => v * 3.28084,         toSI:  v => v / 3.28084,         siU: 'm/s', impU: 'ft/s'  },
+    'kn_kmh':   { toImp: v => v * 1.852,           toSI:  v => v / 1.852,           siU: 'kn',  impU: 'km/h'  },
+    'W_hp':     { toImp: v => v / 745.69987,       toSI:  v => v * 745.69987,       siU: 'W',   impU: 'hp'    },
+    'kW_hp':    { toImp: v => v * 1.34102,         toSI:  v => v / 1.34102,         siU: 'kW',  impU: 'hp'    },
+    'W_btu':    { toImp: v => v * 3.41214,         toSI:  v => v / 3.41214,         siU: 'W',   impU: 'BTU/h' },
+    'm2_ft2':   { toImp: v => v * 10.7639,         toSI:  v => v / 10.7639,         siU: 'm²',  impU: 'ft²'   },
+    'km2_mi2':  { toImp: v => v * 0.386102,        toSI:  v => v / 0.386102,        siU: 'km²', impU: 'mi²'   },
+    'ha_ac':    { toImp: v => v * 2.47105,         toSI:  v => v / 2.47105,         siU: 'ha',  impU: 'ac'    },
+    // Temperature (special case)
+    'C_F':      { toImp: v => (v * 9/5) + 32,     toSI:  v => (v - 32) * 5/9,     siU: '°C',  impU: '°F'    },
+    'C_K':      { toImp: v => v + 273.15,          toSI:  v => v - 273.15,          siU: '°C',  impU: 'K'     },
+    'F_K':      { toImp: v => (v + 459.67) * 5/9, toSI:  v => v * 9/5 - 459.67,   siU: '°F',  impU: 'K'     },
+  };
+
+  function fmt(n) {
+    if (n === null || isNaN(n)) return '—';
+    if (Math.abs(n) >= 1e7 || (Math.abs(n) < 0.0001 && n !== 0)) {
+      return n.toExponential(6);
+    }
+    // Up to 8 significant digits
+    let s = parseFloat(n.toPrecision(8)).toString();
+    return s;
+  }
+
+  function conv(id, direction) {
+    const c = conversions[id];
+    if (!c) return;
+    const siEl = document.getElementById(id + '_si');
+    const impEl = document.getElementById(id + '_imp');
+    const resultEl = document.getElementById(id + '_result');
+    let result, inputVal, fromU, toU;
+
+    if (direction === 'si') {
+      inputVal = parseFloat(siEl.value);
+      if (siEl.value === '' || isNaN(inputVal)) { resultEl.innerHTML = 'Inserisci un valore per convertire'; return; }
+      result = c.toImp(inputVal);
+      impEl.value = fmt(result);
+      fromU = c.siU; toU = c.impU;
+    } else {
+      inputVal = parseFloat(impEl.value);
+      if (impEl.value === '' || isNaN(inputVal)) { resultEl.innerHTML = 'Inserisci un valore per convertire'; return; }
+      result = c.toSI(inputVal);
+      siEl.value = fmt(result);
+      fromU = c.impU; toU = c.siU;
+    }
+
+    resultEl.innerHTML = `<span class="result-value">${fmt(result)}</span> <span style="color:var(--text-muted)">${toU}</span>&nbsp;&nbsp;&nbsp;←&nbsp;&nbsp;&nbsp;${fmt(inputVal)} ${fromU}`;
+  }
+
+  function swapInputs(id) {
+    const siEl = document.getElementById(id + '_si');
+    const impEl = document.getElementById(id + '_imp');
+    const tmp = siEl.value;
+    siEl.value = impEl.value;
+    impEl.value = tmp;
+    if (siEl.value !== '') conv(id, 'si');
+    else if (impEl.value !== '') conv(id, 'imp');
+    else document.getElementById(id + '_result').innerHTML = 'Inserisci un valore per convertire';
+  }
+
+  function showPanel(name, btn) {
+    document.querySelectorAll('.converter-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
